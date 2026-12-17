@@ -1,20 +1,24 @@
-# LLM Fine-Tuning & Evaluation Pipeline (`llm-finetune-eval`)
+<picture><img src=".github/cover.svg" width="100%" alt="Text to SQL"></picture>
 
-An end-to-end, honest pipeline for fine-tuning an open-weight language model with **LoRA
-(PEFT)** and evaluating it rigorously against its own baselines. The demo task is
-**text-to-SQL**: given `CREATE TABLE` statements and a natural-language question, generate
-a SQL query.
+**Text-to-SQL fine-tuning** measures how often a small language model can answer a question by generating SQL for a supplied database schema. The pipeline compares two prompting baselines with a LoRA adapter trained on SmolLM2.
 
-Everything that needs compute runs **locally or on a GPU notebook** and writes static
-JSON/PNG artifacts. The dashboard (`web/`, Next.js on Vercel) only renders those files —
-no model inference, no secrets, no server-side training.
+[Compare runs](https://llm-finetune-eval.vercel.app/results) · [Quick start](#quick-start) · [Architecture](#architecture) · [Results](#results) · [Limitations](#limitations)
 
-**Live dashboard:** <https://llm-finetune-eval.vercel.app> — every page is generated from the
-artifacts in [`web/public/data`](web/public/data), no data is hand-written.
+## What changed after fine-tuning?
 
-Headline result from the recorded CPU run (200 held-out test examples, execution match):
-zero-shot **19.5%** → 3-shot **45.5%** → fine-tuned LoRA **77.5%** (paired McNemar
-p < 0.0001 against both baselines).
+The recorded CPU run evaluated the same 200 held-out questions in each condition.
+
+| Approach | Matching results | Execution match |
+| --- | ---: | ---: |
+| No examples | 39 of 200 | 19.5% |
+| Three examples | 91 of 200 | 45.5% |
+| LoRA adapter | 155 of 200 | 77.5% |
+
+Execution match compares the rows returned by the generated and reference queries on seeded synthetic SQLite tables. Two different queries can agree on a particular table. Inspect the [failure cases](https://llm-finetune-eval.vercel.app/errors) and [run export](web/public/data/comparison.json) alongside the headline result.
+
+![Comparison of baseline and tuned model metrics](figures/metrics_comparison.png)
+
+Training runs locally or on a GPU notebook. The Next.js dashboard reads committed artifacts and requires no inference server.
 
 - **Task:** text-to-SQL on [`b-mc2/sql-create-context`](https://huggingface.co/datasets/b-mc2/sql-create-context)
 - **Models (ungated):** `HuggingFaceTB/SmolLM2-135M-Instruct` (CPU profile) and
